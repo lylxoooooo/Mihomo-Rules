@@ -9,3 +9,4 @@ gspe1-ssl.ls.apple.com
 apple-relay.akamaized.net
 apple-relay.mask.apple-dns.net
 apple-carry-relay.cloudflare.com
+api-siri-prod.apple.com

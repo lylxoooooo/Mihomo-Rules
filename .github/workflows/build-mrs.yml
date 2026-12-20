@@ -1,0 +1,42 @@
+name: Build MRS rules
+on:
+  push:
+    branches: [main]
+    paths:
+      - apple-intelligence.txt
+      - .github/workflows/build-mrs.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: build-mrs-main
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download official Mihomo
+        shell: bash
+        run: |
+          set -euo pipefail
+          url=$(curl -fsSL https://api.github.com/repos/MetaCubeX/mihomo/releases/latest | jq -er '[.assets[] | select(.name | test("^mihomo-linux-amd64-compatible-v.*[.]gz$"))][0].browser_download_url')
+          curl -fsSL "$url" | gzip -dc > "$RUNNER_TEMP/mihomo"
+          chmod +x "$RUNNER_TEMP/mihomo"
+          "$RUNNER_TEMP/mihomo" -v
+      - name: Compile and validate
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/mihomo" convert-ruleset domain text apple-intelligence.txt apple-intelligence.mrs
+          test -s apple-intelligence.mrs
+      - name: Publish binary
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add apple-intelligence.mrs
+          if ! git diff --cached --quiet; then
+            git commit -m "build: regenerate Apple Intelligence MRS"
+            git push origin HEAD:main
+          fi
