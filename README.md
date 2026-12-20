@@ -8,7 +8,7 @@ Custom rule sets for Mihomo, featuring precise traffic routing, Apple Intelligen
 
 ## 文件
 
-- `apple-intelligence.mrs`：MRS V1 二进制规则，13 条逻辑规则（以自动构建完成为准）。
+- `apple-intelligence.mrs`：MRS V1 二进制规则，14 条逻辑规则（以自动构建完成为准）。
 - `apple-intelligence.txt`：可审阅、可自行编译的原始域名列表。
 
 ## 来源及范围
@@ -60,3 +60,7 @@ mihomo convert-ruleset domain text apple-intelligence.txt apple-intelligence.mrs
 新增 `api-siri-prod.apple.com`：来自实际连接日志，作为待验证的 Siri 补充端点。修改文本后 GitHub Actions 自动调用官方 Mihomo 编译并提交 MRS；构建成功前二进制仍可能是旧版。
 
 实验性补充：`mask-api.icloud.com`（隐私中继相关共享端点，来自实际连接日志，尚未确认是 AI 必需端点）。
+
+## 花云规则对齐
+
+根据用户提供的 Flower_SS.conf 中 Apple Intelligence 段，将八项域名统一为后缀匹配，并新增 `apple-ready.fastly-edge.com`。保留其余六项精确匹配规则。该新增域名来自机场配置，并非苹果官方确认。未扩大到整个 Apple 或 iCloud 域名，未修改 UDP 策略。
